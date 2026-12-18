@@ -1,0 +1,31 @@
+{
+  "name": "analu-webhook-idempotente",
+  "version": "1.0.0",
+  "description": "Webhook de WhatsApp idempotente com fila (desafio Analu)",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start:server": "node dist/main-server.js",
+    "start:worker": "node dist/main-worker.js",
+    "start:provider": "node dist/main-provider.js",
+    "dev:server": "tsx src/main-server.ts",
+    "dev:worker": "tsx src/main-worker.ts",
+    "dev:provider": "tsx src/main-provider.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "bullmq": "^5.34.0",
+    "fastify": "^5.2.0",
+    "ioredis": "^5.4.0",
+    "pg": "^8.13.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}

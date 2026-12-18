@@ -1,0 +1,55 @@
+services:
+  redis:
+    image: redis:7-alpine
+    # appendonly: a fila sobrevive a um reinício do Redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: analu
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d analu"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  provider:
+    build: .
+    command: ["node", "dist/main-provider.js"]
+    environment:
+      PROVIDER_PORT: "4000"
+      PROVIDER_FAIL_RATE: "0.1"
+    ports: ["4000:4000"]
+
+  server:
+    build: .
+    command: ["node", "dist/main-server.js"]
+    environment: &app-env
+      PORT: "3000"
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/analu
+      PROVIDER_URL: http://provider:4000
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    ports: ["3000:3000"]
+    depends_on:
+      redis: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+
+  worker:
+    build: .
+    command: ["node", "dist/main-worker.js"]
+    environment: *app-env
+    # Dá para escalar: docker compose up --scale worker=3
+    depends_on:
+      redis: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      provider: { condition: service_started }
